@@ -9,6 +9,7 @@ deps = [
   "opus",
   "json-c",
   "sdl2",
+  "mbedtls",
 ]
 
 [toolchain]
