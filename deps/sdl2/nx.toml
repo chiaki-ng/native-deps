@@ -1,0 +1,18 @@
+version = "2.28.5-switch-audio-joystick"
+repo = "https://github.com/xlanor/sdl2-ounce.git"
+ref = "main"
+commit = "0738d3c9f6993875e2f3dd0e8cc0bb4ae4440b4e"
+kind = "configure"
+configure_flags = [
+  "--enable-audio",
+  "--enable-joystick",
+  "--enable-cpuinfo",
+  "--enable-pthreads",
+  "--enable-timers",
+  "--disable-video",
+  "--disable-render",
+  "--disable-power",
+  "--disable-filesystem",
+  "--disable-hidapi",
+  "LIBS=-lnx",
+]

@@ -7,6 +7,10 @@ deps = [
   "simdutf",
   "ffmpeg",
   "uam",
+  "mbedtls",
+  "opus",
+  "json-c",
+  "sdl2",
 ]
 
 [toolchain]
