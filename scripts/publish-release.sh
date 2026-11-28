@@ -53,6 +53,12 @@ for a in $(config_get '.config.architectures[]'); do
   tar -xf "$build_tarball" -C "$POOLS/$a"
 done
 [ -n "$tarballs" ] || die "no build tarball found in '$DISTDIR' — did assemble run?"
+tools=""
+for t in "$DISTDIR"/tools-*.tar.gz; do
+  [ -f "$t" ] || continue
+  [ -f "$t.sha256" ] || printf '%s  %s\n' "$(hash_file "$t")" "$(basename "$t")" >"$t.sha256"
+  tools="$tools $t $t.sha256"
+done
 primary=$(primary_target)
 
 # --- description table: library, compiled version, sha256 sums ---
@@ -108,6 +114,18 @@ notes=$(mktemp)
 {
   echo "Pinned dependencies built from source, from the deps/ pins at revision \`$revision\`."
   echo
+  if [ -n "$tools" ]; then
+    echo "## Host tools"
+    echo
+    echo "Programs that run on the machine building a client, one archive per host architecture, each with \`bin/\`, a root \`SHA256SUMS\` and a \`<name>.BUILD-INFO\` per tool."
+    echo
+    echo "| Archive | sha256 |"
+    echo "| --- | --- |"
+    for t in $tools; do
+      case "$t" in *.sha256) ;; *) echo "| \`$(basename "$t")\` | \`$(hash_file "$t")\` |" ;; esac
+    done
+    echo
+  fi
   echo "## Build environment"
   echo
   echo "| | |"
@@ -137,5 +155,5 @@ gh release view "$RELEASE_TAG" >/dev/null 2>&1 \
   || die "release '$RELEASE_TAG' does not exist — publish is triggered by releasing it"
 gh release edit "$RELEASE_TAG" --notes-file "$notes"
 # shellcheck disable=SC2086
-gh release upload "$RELEASE_TAG" $archives $tarballs "$DISTDIR/build.json" --clobber
+gh release upload "$RELEASE_TAG" $archives $tarballs $tools "$DISTDIR/build.json" --clobber
 log "release $RELEASE_TAG updated with sources, the build tarball, checksums and metadata"

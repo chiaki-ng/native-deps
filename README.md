@@ -24,4 +24,6 @@ For the sake of build scripts, please keep tags as follows:
 
 A pin is either an archive (`url` and `sha256`) or a git source (`repo`, `ref` and the full `commit` that is checked out). Either may list `patches`, files under `deps/<name>/patches/` applied with `patch -p1` before the build. Build kinds are `cmake`, `configure`, `openssl`, `meson` and `make`. `make bump NAME=x VERSION=y` moves an archive pin; `make bump NAME=x [REF=y]` resolves a git pin's commit. `BUILD-INFO` in each pool entry records the source, commit and patch hashes.
 
+A meson pin may add a `[host_tool]` table with `binaries` and its own `meson_options`: `scripts/build-tools.sh` then also builds those programs natively, and the release carries one `tools-<host arch>.tar.gz` per host architecture (x86_64 and aarch64) beside the libraries, for programs such as uam that run on the machine building a client.
+
 Releases are tagged `<platform>-deps-<ddmmyy>` and each platform's workflow publishes only for its own tag.

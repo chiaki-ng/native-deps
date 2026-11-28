@@ -185,6 +185,12 @@ emit() { # emit <key> <value>
 emit matrix "$(printf '%s' "$matrix" | jq -c .)"
 emit architectures "$archs_json"
 emit revision "$revision"
+emit container "$container"
+host_tools=false
+for n in $(all_dep_names); do
+  [ "$(dep_get "$n" 'has("host_tool")')" = true ] && host_tools=true
+done
+emit host_tools "$host_tools"
 
 if [ -z "${GITHUB_OUTPUT:-}" ]; then
   printf '%s' "$matrix" | jq -r '.include[] | "  \(.name) \(.arch) \(.target) @\(.image) key=\(.entryhash[0:12])…"'

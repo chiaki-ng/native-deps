@@ -10,6 +10,7 @@ on:
       - '.github/workflows/build-nx.yml'
       - 'deps/*/patches/**'
       - 'scripts/build.sh'
+      - 'scripts/build-tools.sh'
       - 'scripts/common.sh'
       - 'scripts/recipes.sh'
       - 'scripts/plan.sh'
@@ -50,6 +51,8 @@ jobs:
       matrix: ${{ steps.plan.outputs.matrix }}
       architectures: ${{ steps.plan.outputs.architectures }}
       revision: ${{ steps.plan.outputs.revision }}
+      container: ${{ steps.plan.outputs.container }}
+      host_tools: ${{ steps.plan.outputs.host_tools }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -129,10 +132,56 @@ jobs:
           name: dist-${{ matrix.arch }}
           path: dist
 
+  tools:
+    needs: plan
+    if: needs.plan.outputs.host_tools == 'true'
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: x86_64
+            runner: ubuntu-24.04
+          - arch: aarch64
+            runner: ubuntu-24.04-arm
+    runs-on: ${{ matrix.runner }}
+    container:
+      image: ${{ needs.plan.outputs.container }}
+      credentials:
+        username: ${{ github.actor }}
+        password: ${{ secrets.GITHUB_TOKEN }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Bootstrap the container
+        env:
+          DEBIAN_FRONTEND: noninteractive
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends git ca-certificates python3 jq zstd
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Install the toolchain packages
+        env:
+          DEBIAN_FRONTEND: noninteractive
+        run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          apt-get install -y --no-install-recommends $(./scripts/plan.sh --packages)
+      - name: Build the host tools
+        run: ./scripts/build-tools.sh "$PWD/dist"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: dist-tools-${{ matrix.arch }}
+          path: dist
+
   publish:
-    needs: [plan, assemble]
+    needs: [plan, assemble, tools]
     if: >-
-      github.event_name == 'release'
+      !cancelled()
+      && needs.assemble.result == 'success'
+      && needs.tools.result != 'failure'
+      && github.event_name == 'release'
       && startsWith(github.event.release.tag_name, 'nx-deps-')
     runs-on: ubuntu-latest
     permissions:
