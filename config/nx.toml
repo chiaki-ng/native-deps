@@ -14,7 +14,7 @@ deps = [
 ]
 
 [toolchain]
-image = "ghcr.io/chiaki-ng/devkita64@sha256:8854cddb76e7bf4dd75d93db241d8a1e0226040190e3cede3a892586796ca21a"
+image = "ghcr.io/chiaki-ng/devkita64@sha256:d78317fc386a2a5d56ad202aee38f3897e8ff727ea882d593045ca8ff8e01a17"
 gcc = "16"
 packages = [
   "make",
