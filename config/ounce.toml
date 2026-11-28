@@ -13,7 +13,7 @@ deps = [
 ]
 
 [toolchain]
-image = "devkita64-ounce:20261113f"
+image = "ghcr.io/chiaki-ng/ounce@sha256:b9f40fb5cc875c3e62645d080d24d5b9e53d0f0723155ce5280bebfcd340548b"
 gcc = "16"
 packages = [
   "make",
