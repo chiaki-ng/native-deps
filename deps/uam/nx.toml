@@ -6,3 +6,9 @@ kind = "meson"
 
 [meson_options]
 build_as_library = "true"
+
+[host_tool]
+binaries = ["uam"]
+
+[host_tool.meson_options]
+build_as_library = "false"
