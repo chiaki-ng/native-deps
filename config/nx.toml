@@ -6,6 +6,7 @@ deps = [
   "curl",
   "simdutf",
   "ffmpeg",
+  "uam",
 ]
 
 [toolchain]
@@ -14,6 +15,10 @@ gcc = "16"
 packages = [
   "make",
   "cmake",
+  "meson",
+  "bison",
+  "flex",
+  "python3-mako",
   "ninja-build",
   "pkg-config",
   "python3",

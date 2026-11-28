@@ -1,0 +1,8 @@
+version = "1.1.0-akira"
+repo = "https://github.com/chiaki-ng/uam.git"
+ref = "library-target"
+commit = "05f20df43f867cf8b4fadffc580e188638ee5e82"
+kind = "meson"
+
+[meson_options]
+build_as_library = "true"
