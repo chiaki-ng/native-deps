@@ -103,7 +103,7 @@ meson_cross_file() {
 
 recipe_meson() {
   local name=$1 srcdir=$2 b="$2/ci-build" opts kv linkage cross="" menv
-  opts=$({ dep_get "$name" '.meson_options // {} | to_entries[] | "\(.key)=\(.value | if type == "array" then join(",") else tostring end)"'; dep_target_meson_options "$name"; } | while IFS= read -r kv; do printf -- '-D%s ' "$kv"; done)
+  opts=$({ dep_get "$name" '.meson_options // {} | to_entries[] | "\(.key)=\(.value | if type == "array" then join(",") else tostring end)"'; dep_target_meson_options "$name"; } | while IFS= read -r kv; do printf -- '-D%s ' "$(expand_tokens "$kv")"; done)
   if [ "$(dep_get "$name" '.shared // false')" = true ]; then linkage=shared; else linkage=static; fi
   if is_cross "$ARCH"; then
     meson_cross_file "$srcdir/cross.ini"
