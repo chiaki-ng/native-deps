@@ -1,0 +1,38 @@
+diff --git a/src/glsl/meson.build b/src/glsl/meson.build
+index c9a8542..df623d3 100644
+--- a/src/glsl/meson.build
++++ b/src/glsl/meson.build
+@@ -30,7 +30,6 @@ if glslang_req.auto() and shaderc.found()
+ elif not glslang_req.disabled()
+ 
+   glslang_deps = [
+-    cxx.find_library('glslang-default-resource-limits', required: false)
+   ]
+ 
+   # meson doesn't respect generator expressions in INTERFACE_LINK_LIBRARIES
+@@ -44,6 +43,7 @@ elif not glslang_req.disabled()
+     vulkan_lib_dirs += [vulkan_sdk / 'lib']
+   endif
+   prefer_static = get_option('prefer_static')
++  glslang_deps += cxx.find_library('glslang-default-resource-limits', required: false, dirs: vulkan_lib_dirs)
+   found_lib = false
+   foreach arg : [[prefer_static, false], [not prefer_static, glslang_req]]
+     static   = arg[0]
+@@ -59,7 +59,7 @@ elif not glslang_req.disabled()
+ 
+     # Glslang 15.0.0 moved some code around, add also linking to glslang, while
+     # this is not needed for older versions, it will still work.
+-    glslang_deps += cxx.find_library('glslang', required: required, static: static)
++    glslang_deps += cxx.find_library('glslang', required: required, static: static, dirs: vulkan_lib_dirs)
+ 
+     if static
+       glslang_deps += [
+@@ -78,7 +78,7 @@ elif not glslang_req.disabled()
+     break
+   endforeach
+ 
+-  if found_lib and cc.has_header('glslang/build_info.h')
++  if found_lib and cc.has_header('glslang/build_info.h', required: glslang_req)
+     glslang = declare_dependency(dependencies: glslang_deps)
+   endif
+ 
