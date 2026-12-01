@@ -58,6 +58,8 @@ toolchain_cmake_args() {
 
 toolchain_meson_args() { :; }
 
+toolchain_dep_cppflags() { printf -- '-I%s' "$1"; }
+
 toolchain_dep_ldflags() { printf -- '-L%s' "$1"; }
 
 toolchain_release_notes() {

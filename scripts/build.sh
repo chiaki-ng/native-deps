@@ -88,7 +88,7 @@ while IFS= read -r name; do
   DEP_PREFIX_PATH=""
   for d in $(dep_closure "$name"); do
     [ -f "$POOL/$d/BUILD-INFO" ] || die "$name: dependency '$d' has not been built (cycle or ordering bug)"
-    DEP_CPPFLAGS="$DEP_CPPFLAGS -I$POOL/$d/include"
+    DEP_CPPFLAGS="$DEP_CPPFLAGS $(toolchain_dep_cppflags "$POOL/$d/include")"
     DEP_LDFLAGS="$DEP_LDFLAGS $(toolchain_dep_ldflags "$POOL/$d/lib")"
     DEP_PKGCONFIG="$DEP_PKGCONFIG:$POOL/$d/lib/pkgconfig"
     DEP_LIBDIRS="$DEP_LIBDIRS:$POOL/$d/lib"

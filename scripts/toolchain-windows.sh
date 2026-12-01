@@ -25,7 +25,7 @@ toolchain_setup() {
   esac
   [ "${MSYSTEM:-}" = "$msystem" ] || die "MSYSTEM is '${MSYSTEM:-}', expected $msystem"
   [ "$(uname -m)" = "$ARCH" ] || die "windows builds are native: the host is $(uname -m) but $ARCH was requested"
-  for tool in gcc g++ make cmake meson ninja pkg-config python3 perl patch git nasm; do need "$tool"; done
+  for tool in gcc g++ make cmake meson ninja pkg-config python3 perl patch git nasm cygpath; do need "$tool"; done
   [ "$(gcc -dumpversion | cut -d. -f1)" = "$(config_get '.config.toolchain.gcc')" ] \
     || die "gcc $(gcc -dumpfullversion) found but the pin is gcc $(config_get '.config.toolchain.gcc')"
 
@@ -51,6 +51,8 @@ toolchain_cmake_args() { printf -- '-G Ninja'; }
 
 
 toolchain_meson_args() { :; }
+
+toolchain_dep_cppflags() { printf -- '-I%s' "$(cygpath -m "$1")"; }
 
 toolchain_dep_ldflags() { printf -- '-L%s' "$1"; }
 
