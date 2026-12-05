@@ -4,8 +4,9 @@ toolchain_architectures() { printf '%s\n' x86_64; }
 
 toolchain_check_config() {
   jq -e '.config.toolchain | (.msystem | type) == "string" and (.gcc | type) == "string"
-           and (.packages | type) == "array" and (.packages | all(type == "string"))' \
-    "$(_manifest_json)" >/dev/null || die "config/$PLATFORM.toml: [toolchain] needs string msystem and gcc and a packages list"
+           and (.packages | type) == "array" and (.packages | all(type == "string"))
+           and ((.runtime // []) | type == "array" and all(type == "string" and test("^[A-Za-z0-9][A-Za-z0-9._+-]*\\.dll$")))' \
+    "$(_manifest_json)" >/dev/null || die "config/$PLATFORM.toml: [toolchain] needs string msystem and gcc, a packages list and an optional runtime list of DLL names"
   config_get '.config.toolchain.gcc' | grep -qE '^[0-9]+$' \
     || die "config/$PLATFORM.toml: toolchain.gcc must be a major version like 16"
 }
@@ -44,6 +45,10 @@ toolchain_setup() {
   OPENSSL_TARGET=mingw64
   OPENSSL_FLAGS=""
 }
+
+toolchain_runtime_dir() { dirname "$(command -v gcc)"; }
+
+toolchain_runtime_owner() { pacman -Qo "$1" | sed -n 's/.* is owned by //p'; }
 
 toolchain_cross() { return 1; }
 

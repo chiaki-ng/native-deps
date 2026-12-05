@@ -73,7 +73,9 @@ for d in "$POOLS"/*/ "$POOLS"/*/*/ "$POOLS"/*/*/*/; do
   name=$(jq -r '.name' "$info")
   version=$(jq -r '.version' "$info")
   target=$(jq -r --arg p "$primary" '(.target // $p) + " " + .arch' "$info")
-  if [ "$(jq -r '.commit // empty' "$info")" != "" ]; then
+  if [ "$(jq -r '.kind' "$info")" = toolchain ]; then
+    src_cell="$(jq -r '(.packages // []) | map("<code>\(.)</code>") | join("<br>")' "$info")"
+  elif [ "$(jq -r '.commit // empty' "$info")" != "" ]; then
     src_cell="<code>$(jq -r '.repo' "$info")</code> $(jq -r '.ref' "$info")<br><code>$(jq -r '.commit' "$info")</code>"
   else
     src_cell="<code>$(dep_source_name "$name")</code><br><code>$(jq -r '.sha256' "$info")</code>"

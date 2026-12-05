@@ -15,6 +15,7 @@ on:
       - 'scripts/plan.sh'
       - 'scripts/package.sh'
       - 'scripts/publish-release.sh'
+      - 'scripts/stage-runtime.sh'
       - 'scripts/toml2json.py'
       - '.github/actions/**'
   release:
@@ -43,6 +44,7 @@ jobs:
     outputs:
       matrix: ${{ steps.plan.outputs.matrix }}
       architectures: ${{ steps.plan.outputs.architectures }}
+      runtime: ${{ steps.plan.outputs.runtime }}
       revision: ${{ steps.plan.outputs.revision }}
     steps:
       - uses: actions/checkout@v7
@@ -111,8 +113,44 @@ jobs:
           path: out/${{ matrix.slug }}/pool
           if-no-files-found: error
 
+  runtime:
+    needs: plan
+    if: needs.plan.outputs.runtime != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.plan.outputs.runtime) }}
+    runs-on: ${{ matrix.image }}
+    defaults:
+      run:
+        shell: msys2 {0}
+    steps:
+      - name: Keep LF line endings in the checkout
+        shell: pwsh
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: msys2/setup-msys2@v2
+        with:
+          msystem: UCRT64
+          update: true
+          install: >-
+            mingw-w64-ucrt-x86_64-python
+            jq
+      - name: Install the toolchain packages
+        run: pacman -S --needed --noconfirm $(./scripts/plan.sh --packages)
+      - name: Stage the GCC runtime
+        run: ./scripts/stage-runtime.sh '${{ matrix.arch }}'
+      - uses: actions/upload-artifact@v7
+        with:
+          name: pool-${{ matrix.slug }}--gcc-runtime
+          path: out/${{ matrix.slug }}/pool
+          if-no-files-found: error
+
   assemble:
-    needs: [plan, build]
+    needs: [plan, build, runtime]
+    if: ${{ !cancelled() && needs.build.result == 'success' && contains(fromJSON('["success","skipped"]'), needs.runtime.result) }}
     runs-on: ubuntu-latest
     strategy:
       matrix:

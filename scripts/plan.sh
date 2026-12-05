@@ -191,6 +191,15 @@ for n in $(all_dep_names); do
   [ "$(dep_get "$n" 'has("host_tool")')" = true ] && host_tools=true
 done
 emit host_tools "$host_tools"
+runtime='[]'
+if [ -n "$(config_get '(.config.toolchain.runtime // [])[]')" ]; then
+  runtime=$(for a in $archs; do
+    jq -cn --arg arch "$a" --arg slug "$(pool_slug "$a" "$(primary_target)")" \
+      --arg image "${RUNNER_IMAGE:-$(config_get --arg a "$a" '.config.toolchain.runners[$a]')}" \
+      '{arch: $arch, slug: $slug, image: $image}'
+  done | jq -sc .)
+fi
+emit runtime "$runtime"
 
 if [ -z "${GITHUB_OUTPUT:-}" ]; then
   printf '%s' "$matrix" | jq -r '.include[] | "  \(.name) \(.arch) \(.target) @\(.image) key=\(.entryhash[0:12])…"'
