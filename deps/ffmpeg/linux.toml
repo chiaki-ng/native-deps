@@ -19,6 +19,8 @@ configure_flags = [
   "--enable-libdrm",
   "--enable-vulkan",
   "--enable-hwaccel=h264_vaapi,hevc_vaapi,h264_vulkan,hevc_vulkan",
+  "--enable-v4l2-m2m",
+  "--enable-decoder=h264_v4l2m2m,hevc_v4l2m2m",
   "--disable-programs",
   "--disable-doc",
 ]
