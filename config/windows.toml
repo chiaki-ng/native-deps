@@ -11,6 +11,7 @@ deps = [
   "vulkan-headers",
   "vulkan-loader",
   "glslang",
+  "spirv-cross",
   "ffmpeg",
   "libplacebo",
 ]

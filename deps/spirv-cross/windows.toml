@@ -1,0 +1,18 @@
+version = "1.4.363.0"
+url = "https://github.com/KhronosGroup/SPIRV-Cross/archive/refs/tags/vulkan-sdk-{version}.tar.gz"
+file = "SPIRV-Cross-vulkan-sdk-{version}.tar.gz"
+sha256 = "f708982e88b763ef5b0394ed468fc2c3628f68cdab89f2e7a946cd628c04e721"
+kind = "cmake"
+shared = true
+
+[cmake_options]
+SPIRV_CROSS_SHARED = "ON"
+SPIRV_CROSS_STATIC = "OFF"
+SPIRV_CROSS_CLI = "OFF"
+SPIRV_CROSS_ENABLE_TESTS = "OFF"
+SPIRV_CROSS_ENABLE_GLSL = "ON"
+SPIRV_CROSS_ENABLE_HLSL = "ON"
+SPIRV_CROSS_ENABLE_MSL = "OFF"
+SPIRV_CROSS_ENABLE_CPP = "OFF"
+SPIRV_CROSS_ENABLE_REFLECT = "OFF"
+SPIRV_CROSS_ENABLE_UTIL = "OFF"
