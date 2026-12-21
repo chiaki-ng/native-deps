@@ -91,7 +91,7 @@ meson_cross_file() {
   local file=$1
   {
     printf '[binaries]\n'
-    printf "c = '%s'\ncpp = '%s'\nar = 'ar'\nstrip = 'strip'\npkg-config = 'pkg-config'\n" "$CC" "$CXX"
+    printf "c = '%s'\ncpp = '%s'\nar = '%s'\nstrip = '%s'\npkg-config = 'pkg-config'\n" "$CC" "$CXX" "${AR:-ar}" "${STRIP:-strip}"
     printf '\n[built-in options]\n'
     printf 'c_args = [%s]\n' "$(meson_list "$ARCH_FLAGS $DEP_CPPFLAGS")"
     printf 'cpp_args = [%s]\n' "$(meson_list "$ARCH_FLAGS $DEP_CPPFLAGS")"
