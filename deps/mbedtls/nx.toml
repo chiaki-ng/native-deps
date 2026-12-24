@@ -1,8 +1,8 @@
-version = "2.28.10"
-url = "https://github.com/Mbed-TLS/mbedtls/releases/download/mbedtls-{version}/mbedtls-{version}.tar.bz2"
-sha256 = "19e5b81fdac0fe22009b9e2bdcd52d7dcafbf62bc67fc59cf0a76b5b5540d149"
+version = "4.2.0"
+repo = "https://github.com/xlanor/mbedtls.git"
+ref = "switch-4.2.0"
+commit = "947a42d5a3737bb41aa226596e5a9a60f3b967ad"
 kind = "cmake"
-patches = ["0001-switch-entropy-sockets-and-timing.patch", "0002-switch-config.patch"]
 
 [cmake_options]
 ENABLE_PROGRAMS = "OFF"
