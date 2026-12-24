@@ -10,6 +10,7 @@ deps = [
   "json-c",
   "sdl2",
   "mbedtls",
+  "miniupnpc",
 ]
 
 [toolchain]
